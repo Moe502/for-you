@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050202">
+<meta name="robots" content="noindex">
+<title>For you</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="bouquet.webp" as="image">
+<style>
+@font-face{font-family:VT;src:url(vt323.woff2);font-display:block}
+@font-face{font-family:PX;src:url(pixelify.woff2);font-display:block}
+html,body{margin:0;height:100%;background:#050202;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #f6d9a6;outline-offset:6px}
+#open{position:fixed;left:50%;translate:-50% 0;height:46px;padding:0 24px 3px;font:600 19px/1 PX,monospace;color:#fff1d6;text-shadow:0 2px 0 #5d0f22;white-space:nowrap;background:linear-gradient(#b53247 0 45%,#a02639 45%);box-shadow:inset 0 3px #dd6a68,inset 0 -5px #761427,-4px 0 0 -0px #701226,4px 0 0 0 #701226,-8px 0 0 -4px #f0c79c,8px 0 0 -4px #f0c79c,0 4px 0 #3c0a16,0 0 44px #a0263955;transition:opacity .35s,transform .18s;animation:in .9s .25s both,bob 3.2s ease-in-out 1.2s infinite}
+#open:active{transform:scale(.95)}
+#open svg{width:16px;height:14px;margin-right:10px;vertical-align:-1px}
+#open.off{opacity:0;pointer-events:none}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes bob{50%{margin-top:4px}}
+#letter{position:fixed;overflow-y:scroll;scrollbar-width:none;overscroll-behavior:none;visibility:hidden;color:#4a2320;font:23px/1.3 VT,monospace;-webkit-overflow-scrolling:touch}
+#letter::-webkit-scrollbar{display:none}
+#letter.on{visibility:visible}
+#in{display:flex;flex-direction:column;box-sizing:border-box;min-height:100%;padding:2px 0 0}
+h1,h2,p{margin:0;font-weight:400}
+h1,h2,#more{font-family:PX,monospace;font-weight:600;color:#b01d38;text-align:center}
+h1{font-size:31px;line-height:1.12;margin:2px 0 16px}
+p{margin-bottom:16px}
+h2{font-size:25px;line-height:1.2;margin:8px 0 14px}
+.h{display:block;margin:0 auto 16px}
+.late{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s}
+.late.v{opacity:1;transform:none}
+#more{margin-top:auto;font-size:16px;line-height:1.2;padding-top:8px}
+#more svg{display:block;margin:5px auto 0;animation:up 1.5s ease-in-out infinite}
+@keyframes up{0%,100%{transform:translateY(4px);opacity:.55}50%{transform:translateY(-3px);opacity:1}}
+#letter .w{white-space:nowrap}
+#letter .c{display:inline-block;opacity:0;transform:translateY(6px);transition:opacity .32s ease-out,transform .32s ease-out}
+#letter .c.v{opacity:1;transform:none}
+#end{position:fixed;left:0;right:0;text-align:center;font-family:PX,monospace;font-weight:600;color:#ffb3b0;pointer-events:none;visibility:hidden}
+#end.on{visibility:visible}
+#end span{display:inline-block;opacity:0;transform:translateY(14px) scale(.7);transition:opacity .5s,transform .7s cubic-bezier(.2,1.5,.4,1);white-space:pre}
+#end.on span{opacity:1;transform:none}
+#t1{font-size:34px;line-height:1.1;text-shadow:0 0 2px #ff6b78,0 0 16px #e0304fcc,0 0 42px #c0183caa}
+#t2{font:76px/.78 VT,monospace;margin-top:6px;color:#ffdf9f;letter-spacing:5px;padding-left:5px;text-shadow:0 0 2px #ffb04d,0 0 18px #e8842fbb,0 0 48px #c0501f99}
+#snd{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:44px;height:44px;opacity:0;transition:opacity .8s;color:#d9a79b;pointer-events:none}
+#snd.on{opacity:.75;pointer-events:auto}#snd svg{width:22px;height:20px;display:block;margin:auto}#snd .x{display:none}#snd.mute .x{display:block}#snd.mute .o{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<button id="open"><svg viewBox="0 0 9 8" shape-rendering="crispEdges" fill="#ffc3bd"><path d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/></svg>Tap to open</button>
+<div id="letter"><div id="in">
+<h1>Happy New Year</h1>
+<p>Meeting you and getting to know you this year was the best decision ever.</p>
+<p>I wish you all the best. I hope 2027 is the best year of your life, full of joy and happiness.</p>
+<p>And I hope you achieve everything you're chasing.</p>
+<h2>This one's<br>your year.</h2>
+<svg class="h late" width="74" height="16" viewBox="0 0 37 8" shape-rendering="crispEdges" fill="#c02440"><path id="ht" d="M1 0h2v1h1v1h1V1h1V0h2v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z"/><use href="#ht" x="14"/><use href="#ht" x="28"/></svg>
+<div id="more" class="late">Swipe up<svg width="20" height="16" viewBox="0 0 10 8" shape-rendering="crispEdges" fill="#b01d38"><path d="M4 0h2v1h1v1h1v1h1v1H7V3H6V2H4v1H3v1H1V3h1V2h1V1h1zM4 4h2v1h1v1h1v1h1v1H7V7H6V6H4v1H3v1H1V7h1V6h1V5h1z"/></svg></div>
+</div></div>
+<div id="end" aria-label="Happy New Year 2027"><div id="t1">Happy New Year</div><div id="t2">2027</div></div>
+<button id="snd" aria-label="Sound"><svg viewBox="0 0 22 20" shape-rendering="crispEdges" fill="currentColor"><path d="M0 7h4V5h2V3h2V1h2v18H8v-2H6v-2H4v-2H0z"/><path class="o" d="M13 7h2v6h-2zM15 3h2v2h-2zM17 5h2v10h-2zM15 15h2v2h-2z"/><path class="x" d="M13 7h2v2h-2zM19 7h2v2h-2zM15 9h4v2h-4zM13 11h2v2h-2zM19 11h2v2h-2z"/></svg></button>
+<script type="module" src="main.js"></script>
+</body>
+</html>
