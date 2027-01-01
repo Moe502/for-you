@@ -50,7 +50,6 @@ function shatter() {
 }
 
 // ---- drawing ---------------------------------------------------------------------------------
-const fly = Array.from({ length: 52 }, (_, i) => ({ ch: i % 4 === 0 ? '♥' : 'HapyNewYear2027'[R() * 15 | 0], d: i * .05 + R() * .05, a: R() * 6.28, s: i & 1 ? 1 : -1, r: 16 + R() * 56, t: R() * 3 | 0, k: .6 + R() * .6, h: 50 + R() * 78 }));
 const glyph = (ch, tone, x, y, k, rot, a, z = 0, tilt = 0) => { const N = GA.N, i = GA.index[ch]; if (i === undefined || a <= 0) return; g.sprite(GA.tex, of(tr(x, y, z), rz(rot), ry(tilt), sc(k)), [-N / 2, -N / 2, N, N], { uv: [i * N, tone * N, N, N], a }); };
 const halo = (x, y, w, h, c, a) => g.sprite(GLOW, tr(x, y), [-w / 2, -h / 2, w, h], { soft: 1, add: 1, k: c, a });
 const lit = a => { const k = Math.abs(Math.cos(a)) ** .8 * .82 + .18; return [mix(.42, 1, k), mix(.20, 1, k), mix(.12, 1, k), 1].map((v, i) => i < 3 ? mix(v, 1, .1) : 1); }; // shading of a folding panel
@@ -95,10 +94,8 @@ function draw() {
       const card = fwd <= 0 && t > 1.0 ? m => drawFolded(of(m, tr(0, cardY, .6), sc(k0)), PI * .995, PI * .992) : null;
       if (fwd < 1) drawEnvelope(q, y + io((t - 3.15) / 1.1) * H * .62, flap, light * (1 - fwd), t - .75, 1 - sm(.35, .95, fwd), .35 * fwd, t < 3.15 ? card : null);
       if (shake) cv.style.transform = `translateX(${shake}px)`; else if (cv.style.transform) cv.style.transform = '';
-      const letter = f => { for (const l of fly) { const u = (t - 1.55 - l.d) / 2.5; if (u <= 0 || u >= 1 || (l.r > 42) !== f) continue; const e = outC(u), s = l.a + l.s * 3.2 * u, r = l.r * Math.sin(Math.min(u * 2.1, PI / 2)) * (1 - .1 * u); glyph(l.ch, l.t, Math.cos(s) * r, y - 20 - l.h * e + Math.sin(s) * r * .42 + 14 * u * u, l.k * (.3 + .7 * sm(0, .25, u)), Math.sin(s * 1.3) * .5, sm(0, .1, u) * (1 - sm(.7, 1, u)), f ? 30 : 0, Math.sin(s * 2) * .7); } };
-      letter(false);
       if (fwd > 0) { const top = PI * .995 * (1 - io((t - 3.95) / .95)), bot = PI * .992 * (1 - io((t - 4.45) / .95)), a = io((t - 3.15) / 1.05); const Y = mix(y + cardY, 0, a), K = mix(k0, 1, a), z = 16 * Math.sin(PI * clamp((t - 3.15) / 2.25)); halo(0, 0, 330, 380, [.26, .11, .07], .7 * a); drawFolded(of(tr(0, Y, z), rx((.2 * Math.sin(PI * a) + ty * .12) * (1 - sm(4.4, 5.3, t))), ry(tx * .2 * (1 - sm(4.4, 5.3, t))), sc(K)), top, bot); }
-      letter(true); drawBits(dt); if (t > 5.45) read();
+      drawBits(dt); if (t > 5.45) read();
     }
   }
   if (phase === 'read') {
@@ -111,7 +108,7 @@ function draw() {
   if (phase === 'break') {
     const k = sm(.5, 3, t); g.bg(q, .3 + .5 * Math.sin(PI * k), 0, mix(0, cy, k)); drawStars(q); halo(0, mix(0, cy, k), 320, 340, [.36, .14, .09], .6 + .5 * Math.sin(PI * k));
     g.swarm(t, 0, cy, bs * 1.04); if (t > 3.5) g.sprite(BQ, tr(0, bY), [-SW / 2 * bs, 0, SW * bs, SH * bs], { uv: uvF(0), a: sm(3.5, 4, t) });
-    for (const l of letters) { const u = (t - l.d) / l.u; if (u >= 1) continue; const c = clamp(u), e = c * c * (3 - 2 * c), h = Math.sin(PI * e), X = mix(l.x, l.ex, e), Y = mix(l.y, l.ey, e) - cy, a = h * l.turn, r = 1 + h * .55, x = (X * Math.cos(a) - Y * Math.sin(a)) * r, yy = cy + (X * Math.sin(a) + Y * Math.cos(a)) * r, kk = mix(l.k0, l.k1, sm(0, .35, e)), ro = l.rot * e + Math.sin(e * PI * 2 + l.wob) * .6 * h, f = sm(.03, .2, c), ti = Math.sin(PI * 2 * e) * .9; if (f < 1) glyph(l.ch, l.red ? 4 : 3, x, yy, kk, ro, 1 - f, 0, ti); glyph(l.ch, l.tone, x, yy, kk, ro, f, 0, ti); }
+    for (const l of letters) { const u = (t - l.d) / l.u; if (u >= 1) continue; const c = clamp(u), e = c * c * (3 - 2 * c), h = Math.sin(PI * e), X = mix(l.x, l.ex, e), Y = mix(l.y, l.ey, e) - cy, a = h * l.turn, r = 1 + h * .55, x = (X * Math.cos(a) - Y * Math.sin(a)) * r, yy = cy + (X * Math.sin(a) + Y * Math.cos(a)) * r, kk = mix(l.k0, l.k1, sm(0, .35, e)), ro = l.rot * e + Math.sin(e * PI * 2 + l.wob) * .25 * h, f = sm(.03, .2, c), ti = Math.sin(PI * 2 * e) * .35; if (f < 1) glyph(l.ch, l.red ? 4 : 3, x, yy, kk, ro, 1 - f, 0, ti); glyph(l.ch, l.tone, x, yy, kk, ro, f, 0, ti); }
     drawBits(dt); if (t > 4.02) { g.particles(null); go('flower'); falling = Array.from({ length: 26 }, () => newPetal((R() - .5) * W, -H / 2 - 10 - R() * H * .9, 0, 10)); }
   }
   if (phase === 'flower') {
