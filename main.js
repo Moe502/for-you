@@ -1,6 +1,6 @@
 // Envelope -> folded letter -> the letter breaks apart -> rose bouquet.
 import { clamp, mix, sm, hash, envelope, seal, paper, petals, glyphs, image, EW, EH, FH } from './art.js';
-import { renderer, M } from './gl.js';
+import { renderer, M } from './gl.js?v=3';
 const $ = id => document.getElementById(id), cv = $('c'), L = $('letter'), g = renderer(cv), { of, t: tr, rx, ry, rz, s: sc } = M;
 let seed = 11; const R = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const PI = Math.PI, io = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2; }, outC = t => 1 - (1 - clamp(t)) ** 3, back = (t, c = 1.25) => { t = clamp(t) - 1; return 1 + (c + 1) * t * t * t + c * t * t; };
@@ -47,6 +47,20 @@ function shatter() {
   let n = 0; const keep = Math.min(.9, tg.length * .68 / (pw * ph)); for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const k = (y * pw + x) * 4, s = R(), q = R() < keep && n < tg.length ? tg[n++] : null, c0 = [PIM.d[k] / 255, PIM.d[k + 1] / 255, PIM.d[k + 2] / 255, 1], X = paper.x + x + .5, Y = paper.y + y + .5 + oy, d = .05 + (1 - y / ph) * .75 + .22 * Math.abs(x / pw - .5) + s * .3; q ? rec(X, Y, q[0], q[1], ...c0, q[2] / 255, q[3] / 255, q[4] / 255, 1, d, R(), 2.3 + R() * .4, 1) : rec(X, Y, X, Y, ...c0, ...c0, d, s, 1.3 + R() * 1.1, 0); }
   const C3 = [[255, 243, 222], [238, 96, 114], [250, 208, 112]]; letters.forEach((l, i) => { const px = GA.px[l.ch] || [[0, 0]], c = C3[l.tone].map(v => v / 255), co = Math.cos(l.rot), si = Math.sin(l.rot); let j = 0; for (let k = n + i; k < tg.length; k += letters.length) { const q = tg[k], p = px[j++ % px.length]; rec(l.ex + (p[0] * co - p[1] * si) * l.k1, l.ey + (p[0] * si + p[1] * co) * l.k1, q[0], q[1], ...c, 1, q[2] / 255, q[3] / 255, q[4] / 255, 1, l.d + l.u, R(), 1.25 + R() * .35, 2); } });
   g.particles(new Float32Array(out)); L.classList.remove('on'); bits = []; go('break');
+}
+
+// the finished bouquet as 3D pixel blocks: every art pixel gets a height (rose domes, curved paper, raised bow)
+const ROSES = [[90, 29, 14], [64, 40, 13], [117, 38, 13], [90, 44, 12], [51, 60, 12], [72, 58, 12], [109, 57, 12], [132, 57, 11], [64, 76, 13], [92, 74, 16], [121, 76, 13]];
+function solidify(d) {
+  const Z = new Float32Array(SW * SH).fill(-99), on = (x, y) => x >= 0 && y >= 0 && x < SW && y < SH && d[(y * SW + x) * 4 + 3] > 120, out = [];
+  for (let y = 0; y < SH; y++) { let a = SW, b = 0; for (let x = 0; x < SW; x++) if (on(x, y)) { a = Math.min(a, x); b = Math.max(b, x); } const hw = Math.max(4, (b - a) / 2 + 1), mid = (a + b) / 2;
+    for (let x = a; x <= b; x++) { if (!on(x, y)) continue; const i = (y * SW + x) * 4, r = d[i], gr = d[i + 1], u = (x - mid) / hw, c = Math.sqrt(Math.max(0, 1 - u * u)), edge = x < 90 ? 66 + (x - 33) * .6 : 100 - (x - 90) * .65; let z;
+      if (y > 112) z = 4 + hw * .62 * c + (r > 60 && r > gr * 2.1 ? 7 : 0) + (y < 131 && Math.abs(x - 91) < 5 ? 3 : 0);
+      else if (y > edge) z = 6 + hw * .5 * c;
+      else { z = r > gr * 1.15 && r > 120 && gr > 70 && (y < 32 || Math.abs(x - 90) > 50) ? -4 + 5 * Math.abs(u) : 2 + 7 * c; for (const [X, Y, q] of ROSES) { const e = Math.hypot(x - X, y - Y) / q; if (e < 1.05) { const v = (x - 90) / 62; z = Math.max(z, 7 + 10 * (1 - v * v) + (Y - 29) * .1 + q * .95 * Math.sqrt(Math.max(0, 1 - e * e * .9)) - 5 * Math.max(0, 1 - e * 2.6) + (r - 120) * .018); } } }
+      Z[y * SW + x] = Math.round(z); } }
+  for (let y = 0; y < SH; y++) for (let x = 0; x < SW; x++) { const z = Z[y * SW + x]; if (z < -90) continue; let lo = z - 1; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = on(x + a, y + b) ? Z[(y + b) * SW + x + a] : z - 9; lo = Math.min(lo, n - 1); } const i = (y * SW + x) * 4; out.push(x - SW / 2, y - 80, z, z - lo, d[i] / 255, d[i + 1] / 255, d[i + 2] / 255); }
+  g.blocks(new Float32Array(out));
 }
 
 // ---- drawing ---------------------------------------------------------------------------------
@@ -112,9 +126,9 @@ function draw() {
     drawBits(dt); if (t > 4.02) { g.particles(null); go('flower'); falling = Array.from({ length: 26 }, () => newPetal((R() - .5) * W, -H / 2 - 10 - R() * H * .9, 0, 10)); }
   }
   if (phase === 'flower') {
-    const f = clamp(t * 30, 0, LAST), F = Math.floor(f), zoom = sm(8, 42, F) * (1 - sm(106, 130, F)), x = t - LAST / 30, s = sm(.3, 3, x), m = of(tr(0, bY + 80 * bs + Math.sin((t - 5) * 1.1) * 1.6 * s), ry((tx * .26 + Math.sin(t * .55) * .09) * s), rx(ty * .14 * s), rz(Math.sin(t * .43) * .012 * s)), r = [-SW / 2 * bs, -80 * bs, SW * bs, SH * bs], fade = zoom > .01 && { fade: [(W > SW * bs + 4 ? .2 : .02) * zoom, .1 * zoom] };
+    const f = clamp(t * 30, 0, LAST), F = Math.floor(f), zoom = sm(8, 42, F) * (1 - sm(106, 130, F)), x = t - LAST / 30, s = sm(.3, 3, x), m = of(tr(0, bY + 80 * bs + Math.sin((t - 5) * 1.1) * 1.6 * s), ry((tx * .5 + Math.sin(x * .8) * .5) * s), rx((ty * .25 - .1 + Math.sin(x * .5) * .07) * s), rz(Math.sin(t * .43) * .012 * s)), r = [-SW / 2 * bs, -80 * bs, SW * bs, SH * bs], fade = zoom > .01 && { fade: [(W > SW * bs + 4 ? .2 : .02) * zoom, .1 * zoom] };
     g.bg(q, .35 + .25 * zoom + .25 * s, 0, cy); drawStars(q); halo(0, cy, 330, 350, [.32, .10, .08], .65 + .25 * zoom); drawPetals(q, dt, false, .75);
-    if (x < .35) g.sprite(BQ, m, r, { uv: uvF(F), a: 1, ...fade }); if (x > 0) g.sprite(BQ, m, r, { uv: uvF(END), a: sm(0, .3, x) });
+    if (x < .35) g.sprite(BQ, m, r, { uv: uvF(F), a: 1, ...fade }); if (x > 0) { if (x < .34) g.sprite(BQ, m, r, { uv: uvF(END), a: sm(0, .3, x) }); else g.solid(m, bs, sm(.3, 2.2, x)); }
     once('bow', x > -.5, () => { burst(0, bY + 118 * bs, 30, 74); spark(0, bY + 118 * bs, 30, 60, GOLD, { life: 1.1, size: .8, g: 24, k: 1 }); });
     once('title', x > .25, () => $('end').classList.add('on')); for (const [i, [d, X, Y]] of [[1.3, -.3, .1], [1.8, .32, .07], [2.5, .05, .05], [3.3, -.36, .2], [3.9, .36, .17]].entries()) once('fw' + i, x > d, () => firework(Math.max(-1, Math.min(1, W / 320)) * 0 + X * Math.min(W, 260), -H / 2 + Y * H + 12));
     if (x > 6 && R() < dt * .28) firework((R() - .5) * Math.min(W, 300) * .85, -H / 2 + (.05 + R() * .16) * H);
@@ -147,6 +161,6 @@ addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resi
   const gl = image(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const r = Math.hypot(x - 31.5, y - 31.5) / 31.5, v = Math.exp(-r * r * 3.2) * sm(1, .7, r) * 255; gl.set(x, y, [255, 255, 255], v); } GLOW = g.texture(gl);
   GA = glyphs([...chars.map(c => c.textContent), ...'♥HapyNewYear2027']); GA.tex = g.texture(GA.im); layout(); T = now(); last = T;
   const loop = () => { draw(); requestAnimationFrame(loop); }; loop();
-  const im = new Image(); im.src = 'bouquet.webp'; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = SH; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); BD = x.getImageData(0, 0, im.width, SH); BQ = g.texture(im);
+  const im = new Image(); im.src = 'bouquet.webp'; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = SH; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); BD = x.getImageData(0, 0, im.width, SH); BQ = g.texture(im); const [ex, ey] = uvF(END); x.clearRect(0, 0, im.width, SH); x.drawImage(im, ex, ey, SW, SH, 0, 0, SW, SH); solidify(x.getImageData(0, 0, SW, SH).data);
   window.__ny = { audio: () => (A.paused ? 'paused ' : 'playing ') + A.currentTime.toFixed(1), draw, get phase() { return phase; } };
 })();
